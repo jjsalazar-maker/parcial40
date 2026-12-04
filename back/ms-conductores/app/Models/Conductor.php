@@ -18,8 +18,9 @@ class Conductor extends Model
         'numero_licencia',
         'categoria_licencia',
         'fecha_vencimiento_licencia',
-        'estado',
     ];
+
+
 
     protected $casts = [
         'id' => 'integer',

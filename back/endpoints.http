@@ -211,3 +211,141 @@ Content-Type: application/json
 {
   "estado": "en_ruta"
 }
+
+
+### =========================================
+### MS-RUTAS (8.4.1 Rutas + 8.4.2 Programación de Viajes)
+### =========================================
+@rutasUrl = http://localhost/parcial40/back/ms-rutas/public
+
+### Health check ms-rutas
+GET {{rutasUrl}}/
+Accept: application/json
+
+### 25. Listar rutas
+GET {{rutasUrl}}/rutas
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 26. Buscar rutas por ciudad
+GET {{rutasUrl}}/rutas/ciudad/Bogota
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 27. Consultar tiempos estimados
+GET {{rutasUrl}}/rutas/tiempos-estimados
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 28. Crear ruta
+POST {{rutasUrl}}/rutas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ciudad_origen": "Bogota",
+  "ciudad_destino": "Cali",
+  "distancia": 460,
+  "tiempo_estimado": "9 horas",
+  "observaciones": "Paso por La Linea"
+}
+
+### 29. Editar ruta (distancia, tiempo estimado, observaciones)
+PUT {{rutasUrl}}/rutas/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "distancia": 425,
+  "tiempo_estimado": "8 horas 30 minutos",
+  "observaciones": "Peajes actualizados"
+}
+
+### 30. Programar viaje (8.4.2)
+POST {{rutasUrl}}/programaciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "conductor_id": 1,
+  "vehiculo_id": 1,
+  "ruta_id": 1,
+  "fecha_salida": "2026-12-10",
+  "hora_salida": "06:30:00",
+  "fecha_estimada_llegada": "2026-12-10",
+  "observaciones": "Carga refrigerada"
+}
+
+### 31. Consultar programaciones (por conductor, vehículo, estado o fecha)
+GET {{rutasUrl}}/programaciones
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 32. Buscar programaciones por fecha
+GET {{rutasUrl}}/programaciones/fecha/2026-12-10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 33. Reprogramar viaje
+PUT {{rutasUrl}}/programaciones/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fecha_salida": "2026-12-11",
+  "fecha_estimada_llegada": "2026-12-11",
+  "observaciones": "Reprogramado por cliente"
+}
+
+### =========================================
+### MS-VIAJES (8.5.1 Gestión y Seguimiento de Viajes)
+### =========================================
+@viajesUrl = http://localhost/parcial40/back/ms-viajes/public
+
+### Health check ms-viajes
+GET {{viajesUrl}}/
+Accept: application/json
+
+### 34. Iniciar viaje programado
+POST {{viajesUrl}}/viajes/1/iniciar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "novedad": "Salida puntual desde bodega principal"
+}
+
+### 35. Registrar novedad (retrasos, incidentes, observaciones, cambios operativos)
+POST {{viajesUrl}}/viajes/1/novedades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "tipo_novedad": "retraso",
+  "estado": "retrasado",
+  "novedad": "Cierre temporal en via por deslizamiento"
+}
+
+### 36. Actualizar estado del viaje
+PATCH {{viajesUrl}}/viajes/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "estado": "en_transito",
+  "novedad": "Via habilitada nuevamente"
+}
+
+### 37. Finalizar viaje
+POST {{viajesUrl}}/viajes/1/finalizar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "novedad": "Entrega recibida sin novedades"
+}
+
+### 38. Consultar seguimiento completo del viaje
+GET {{viajesUrl}}/viajes/1/seguimiento
+Authorization: Bearer {{token}}
+Accept: application/json

@@ -24,23 +24,6 @@ class UserRepository
         $this->controller = $controller ?? new UsersController($this->validator);
     }
 
-    public function all(Request $request, Response $response, array $args): Response
-    {
-        $rows = $this->controller->get_users();
-        return $this->jsonResponse($response, $rows->toArray(), 200);
-    }
-
-    public function find(Request $request, Response $response, array $args): Response
-    {
-        try {
-            $id = (int)($args['id'] ?? 0);
-            $row = $this->controller->find_user_by_id($id);
-            return $this->jsonResponse($response, $row->toArray(), 200);
-        } catch (ModelNotFoundException $ex) {
-            return $this->jsonResponse($response, ['error' => 'Usuario no encontrado.'], 404);
-        }
-    }
-
     public function login(Request $request, Response $response, array $args): Response
     {
         try {
@@ -113,47 +96,6 @@ class UserRepository
         }
     }
 
-    public function create(Request $request, Response $response, array $args): Response
-    {
-        try {
-            $data = $this->parseJsonBody($request);
-            $row = $this->controller->create($data);
-            return $this->jsonResponse($response, $row->toArray(), 201);
-        } catch (InvalidArgumentException $ex) {
-            return $this->jsonResponse($response, ['error' => $ex->getMessage()], 400);
-        } catch (RuntimeException $ex) {
-            $status = $this->httpStatusFromException($ex, 409);
-            return $this->jsonResponse($response, ['error' => $ex->getMessage()], $status);
-        }
-    }
-
-    public function update(Request $request, Response $response, array $args): Response
-    {
-        try {
-            $id = (int)($args['id'] ?? 0);
-            $data = $this->parseJsonBody($request);
-            $row = $this->controller->update($id, $data);
-            return $this->jsonResponse($response, $row->toArray(), 200);
-        } catch (ModelNotFoundException $ex) {
-            return $this->jsonResponse($response, ['error' => 'Usuario no encontrado.'], 404);
-        } catch (InvalidArgumentException $ex) {
-            return $this->jsonResponse($response, ['error' => $ex->getMessage()], 400);
-        } catch (RuntimeException $ex) {
-            $status = $this->httpStatusFromException($ex, 409);
-            return $this->jsonResponse($response, ['error' => $ex->getMessage()], $status);
-        }
-    }
-
-    public function delete(Request $request, Response $response, array $args): Response
-    {
-        try {
-            $id = (int)($args['id'] ?? 0);
-            $row = $this->controller->delete($id);
-            return $this->jsonResponse($response, $row->toArray(), 200);
-        } catch (ModelNotFoundException $ex) {
-            return $this->jsonResponse($response, ['error' => 'Usuario no encontrado.'], 404);
-        }
-    }
 
     private function parseJsonBody(Request $request): array
     {

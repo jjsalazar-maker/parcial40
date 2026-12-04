@@ -82,14 +82,12 @@ class UsersController implements UsersControllerInterface
 
         return $user;
     }
-
     
     private function verificarContrasena(string $plana, string $almacenada): bool
     {
         if (password_get_info($almacenada)['algo'] !== null) {
             return password_verify($plana, $almacenada);
         }
-
         return hash_equals($almacenada, $plana);
     }
 }
