@@ -1,3 +1,11 @@
+auth: 'http://localhost:8001',
+conductores: 'http://localhost:8002',
+vehiculos: 'http://localhost:8003',
+rutas: 'http://localhost:8004',
+viajes: 'http://localhost:8005'
+
+php -S localhost:8001 -t public public/index.php
+
 Microservicio: ms-auth
 
 CREATE TABLE usuarios (
