@@ -1,8 +1,9 @@
-const SERVICES = { auth: '/parcial40/back/ms-auth/public', 
-    conductores: '/parcial40/back/ms-conductores/public', 
-    vehiculos: '/parcial40/back/ms-vehiculos/public', 
-    rutas: '/parcial40/back/ms-rutas/public', 
-    viajes: '/parcial40/back/ms-viajes/public' 
+const SERVICES = {
+    auth: 'http://localhost:8001',
+    conductores: 'http://localhost:8002',
+    vehiculos: 'http://localhost:8003',
+    rutas: 'http://localhost:8004',
+    viajes: 'http://localhost:8005'
 };
 
 const Session = { 
@@ -37,7 +38,7 @@ async function apiRequest(service, path, {method = 'GET', body = null, auth = tr
     try { 
         response = await fetch(`${SERVICES[service]}${path}`, { method, headers, ...(body !== null ? { body: JSON.stringify(body) } : {}) }) 
     } catch (e) { 
-        throw new Error('No se pudo conectar con Apache. Comprueba que XAMPP esté activo.') 
+        throw new Error('No se pudo conectar con el microservicio. Comprueba que su servidor esté ejecutándose.')
     };
     const raw = await response.text();
     let data = null;

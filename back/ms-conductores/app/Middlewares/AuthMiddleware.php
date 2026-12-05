@@ -10,7 +10,7 @@ use Slim\Psr7\Response as SlimResponse;
 
 class AuthMiddleware
 {
-    private const DEFAULT_AUTH_URL = 'http://localhost/parcial40/back/ms-auth/public/validar-sesion';
+    private const DEFAULT_AUTH_URL = 'http://localhost:8001/validar-sesion';
 
     private string $authValidateUrl;
 
