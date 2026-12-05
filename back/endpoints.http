@@ -26,8 +26,8 @@ POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-  "usuario": "juanp",
-  "contrasena": "Password123"
+  "usuario": "logistica",
+  "contrasena": "logistica123"
 }
 
 ### 3. Iniciar sesión con CORREO (8.1.1)
@@ -35,8 +35,8 @@ POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-  "correo": "juan@ejemplo.com",
-  "contrasena": "Password123"
+  "correo": "admin@logitrans.com",
+  "contrasena": "admin123"
 }
 
 ### 4. Iniciar sesión con credenciales incorrectas (8.1.1 -> 401)

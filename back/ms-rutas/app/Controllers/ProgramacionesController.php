@@ -176,14 +176,37 @@ class ProgramacionesController implements ProgramacionesControllerInterface
         return $programacion->load('ruta');
     }
 
-    public function change_estado(int $id, string $estado): ProgramacionViaje
-    {
-        $programacion = ProgramacionViaje::findOrFail($id);
-        $programacion->estado = $this->validator->validarEstado($estado);
-        $programacion->save();
+public function change_estado(int $id, string $estado): ProgramacionViaje
+{
+    $programacion = ProgramacionViaje::findOrFail($id);
 
-        return $programacion->load('ruta');
+    $estadoActual = $programacion->estado;
+    $nuevoEstado = $this->validator->validarEstado($estado);
+
+    $transicionesPermitidas = [
+        'programado' => ['en_transito', 'cancelado'],
+        'en_transito' => ['retrasado', 'finalizado', 'cancelado'],
+        'retrasado' => ['en_transito', 'finalizado', 'cancelado'],
+        'finalizado' => [],
+        'cancelado' => [],
+    ];
+
+    if (!isset($transicionesPermitidas[$estadoActual])) {
+        throw new RuntimeException('El estado actual no es válido.', 409);
     }
+
+    if (!in_array($nuevoEstado, $transicionesPermitidas[$estadoActual], true)) {
+        throw new RuntimeException(
+            "No se permite cambiar el estado de {$estadoActual} a {$nuevoEstado}.",
+            409
+        );
+    }
+
+    $programacion->estado = $nuevoEstado;
+    $programacion->save();
+
+    return $programacion->load('ruta');
+}
 
     public function delete_programacion(int $id): ProgramacionViaje
     {

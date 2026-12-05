@@ -1,31 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sprints</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LogiTrans | Iniciar sesión</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 
-<body>
-    <header>
-        <h1 class="animacion-entrada">Inicio de Sesion</h1>
-        <p>Seguimiento de rutas y transportes</p>
-    </header>
-
-    <main class="contenedor">
-        <form action="inicio.html">
-            <label for="user">usuario o correo</label>
-            <input type="text" id="usuario" name="usuario">
-
-            <label for="password">contraseña</label>
-            <input type="password" id="contrasena" name="contrasena">
-        </form>
+<body class="login-page">
+    <main class="login-card">
+        <div class="brand-mark">LT</div>
+        <p class="eyebrow">GESTIÓN DE TRANSPORTE</p>
+        <h1>LogiTrans</h1>
+        <p class="muted">Inicia sesión para administrar rutas y viajes.</p>
+        <form id="login-form"><label>Usuario o correo<input name="usuario" autocomplete="username" required
+                    placeholder="admin"></label><label>Contraseña<input name="contrasena" type="password"
+                    autocomplete="current-password" required placeholder="••••••••"></label><button class="primary"
+                type="submit">Ingresar</button>
+            <p id="login-message" class="message" role="alert"></p>
+        </form><small>Plataforma de control de rutas y transporte de carga</small>
     </main>
-
-    <script src="js/api.js"></script>
-    <script src="js/sprints.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/login.js"></script>
 </body>
 
 </html>

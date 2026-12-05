@@ -7,17 +7,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 class AuthValidator
 {
-    public const ROLES_VALIDOS = [
-        'administrador',
-        'logistica',
-        'operador',
-    ];
-
-    public const ESTADOS_VALIDOS = [
-        'activo',
-        'inactivo',
-    ];
-
     public function validarLogin(array $data): array
     {
         $identificador = $this->extraerPrimerCampo($data, [
@@ -26,7 +15,7 @@ class AuthValidator
             'correo',
             'username',
             'email',
-        ]);6
+        ]);
 
         if ($identificador === '') {
             throw new InvalidArgumentException('Debe ingresar un usuario o correo.');

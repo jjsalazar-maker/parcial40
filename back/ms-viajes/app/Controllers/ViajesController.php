@@ -93,16 +93,11 @@ class ViajesController implements ViajesControllerInterface
         $programacion = $this->obtenerProgramacion($idValido, $token);
         $estadoActual = (string)($programacion['estado'] ?? '');
 
-        if ($estadoActual === 'cancelado') {
-            throw new RuntimeException('No se puede iniciar un viaje cancelado.', 409);
-        }
-
-        if ($estadoActual === 'finalizado') {
-            throw new RuntimeException('No se puede iniciar un viaje que ya fue finalizado.', 409);
-        }
-
-        if (in_array($estadoActual, ['en_transito', 'retrasado'], true)) {
-            throw new RuntimeException("El viaje ya fue iniciado (estado actual: {$estadoActual}).", 409);
+        if ($estadoActual !== 'programado') {
+            throw new RuntimeException(
+                "No se puede iniciar el viaje porque su estado actual es {$estadoActual}.",
+                409
+            );
         }
 
         $fecha = $this->validator->validarFecha($data['fecha'] ?? null);
@@ -229,19 +224,43 @@ class ViajesController implements ViajesControllerInterface
         ];
     }
 
-    private function validarTransicionEstado(string $estadoActual, string $nuevoEstado): void
-    {
-        if ($estadoActual === 'cancelado' && $nuevoEstado !== 'cancelado') {
-            throw new RuntimeException('No se puede modificar o iniciar un viaje cancelado.', 409);
-        }
+    private function validarTransicionEstado(string $estadoActual, string $nuevoEstado): void {
+        $transicionesPermitidas = [
+            'programado' => [
+                'en_transito',
+                'cancelado',
+            ],
 
-        if ($estadoActual === 'finalizado' && $nuevoEstado !== 'finalizado') {
-            throw new RuntimeException('No se puede cambiar el estado de un viaje ya finalizado.', 409);
-        }
+            'en_transito' => [
+                'retrasado',
+                'finalizado',
+                'cancelado',
+            ],
 
-        if ($nuevoEstado === 'finalizado' && !in_array($estadoActual, ['en_transito', 'retrasado'], true)) {
+            'retrasado' => [
+                'en_transito',
+                'finalizado',
+                'cancelado',
+            ],
+
+            'finalizado' => [],
+            'cancelado' => [],
+        ];
+
+        if (!array_key_exists($estadoActual, $transicionesPermitidas)) {
             throw new RuntimeException(
-                "No se puede finalizar un viaje que no ha sido iniciado (estado actual: {$estadoActual}).",
+                'El estado actual de la programación no es válido.',
+                409
+            );
+        }
+
+        if (!in_array(
+            $nuevoEstado,
+            $transicionesPermitidas[$estadoActual],
+            true
+        )) {
+            throw new RuntimeException(
+                "No se permite cambiar el estado de {$estadoActual} a {$nuevoEstado}.",
                 409
             );
         }
@@ -299,47 +318,70 @@ class ViajesController implements ViajesControllerInterface
         );
     }
 
-    private function sincronizarRecursos(array $programacion, string $nuevoEstado, string $token): void
-    {
-        if ($this->recursoEstadoUpdater !== null) {
+private function sincronizarRecursos(array $programacion, string $nuevoEstado, string $token): void {
+    if ($this->recursoEstadoUpdater !== null) {
+        try {
             ($this->recursoEstadoUpdater)($programacion, $nuevoEstado, $token);
             return;
-        }
-
-        $conductorId = $programacion['conductor_id'] ?? null;
-        if ($conductorId) {
-            $baseConductores = rtrim(getenv('MS_CONDUCTORES_URL') ?: self::DEFAULT_CONDUCTORES_URL, '/');
-            try {
-                $this->enviarPeticionJson(
-                    'PATCH',
-                    "{$baseConductores}/{$conductorId}/estado",
-                    ['estado' => $nuevoEstado],
-                    $token,
-                    'Conductor no encontrado.',
-                    'ms-conductores'
-                );
-            } catch (RuntimeException $ignored) {
-                // No interrumpir el seguimiento si la sincronización secundaria falla
-            }
-        }
-
-        $vehiculoId = $programacion['vehiculo_id'] ?? null;
-        if ($vehiculoId) {
-            $baseVehiculos = rtrim(getenv('MS_VEHICULOS_URL') ?: self::DEFAULT_VEHICULOS_URL, '/');
-            try {
-                $this->enviarPeticionJson(
-                    'PATCH',
-                    "{$baseVehiculos}/{$vehiculoId}/estado",
-                    ['estado' => $nuevoEstado],
-                    $token,
-                    'Vehículo no encontrado.',
-                    'ms-vehiculos'
-                );
-            } catch (RuntimeException $ignored) {
-                // No interrumpir el seguimiento si la sincronización secundaria falla
-            }
+        } catch (RuntimeException $ex) {
+            throw new RuntimeException(
+                'No se pudieron sincronizar los recursos del viaje: ' . $ex->getMessage(),
+                502,
+                $ex
+            );
         }
     }
+
+    $errores = [];
+
+    $recursos = [
+        [
+            'nombre' => 'conductor',
+            'id' => $programacion['conductor_id'] ?? null,
+            'url' => rtrim(
+                getenv('MS_CONDUCTORES_URL') ?: self::DEFAULT_CONDUCTORES_URL,
+                '/'
+            ),
+            'mensaje404' => 'Conductor no encontrado.',
+        ],
+        [
+            'nombre' => 'vehículo',
+            'id' => $programacion['vehiculo_id'] ?? null,
+            'url' => rtrim(
+                getenv('MS_VEHICULOS_URL') ?: self::DEFAULT_VEHICULOS_URL,
+                '/'
+            ),
+            'mensaje404' => 'Vehículo no encontrado.',
+        ],
+    ];
+
+    foreach ($recursos as $recurso) {
+        if (empty($recurso['id'])) {
+            $errores[] = "No se recibió el ID del {$recurso['nombre']}.";
+            continue;
+        }
+
+        try {
+            $this->enviarPeticionJson(
+                'PATCH',
+                "{$recurso['url']}/{$recurso['id']}/estado",
+                ['estado' => $nuevoEstado],
+                $token,
+                $recurso['mensaje404'],
+                $recurso['nombre']
+            );
+        } catch (RuntimeException $ex) {
+            $errores[] = $recurso['nombre'] . ': ' . $ex->getMessage();
+        }
+    }
+
+    if (!empty($errores)) {
+        throw new RuntimeException(
+            'No se pudo completar la sincronización: ' . implode(' | ', $errores),
+            502
+        );
+    }
+}
 
     private function enviarPeticionJson(
         string $method,

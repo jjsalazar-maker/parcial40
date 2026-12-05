@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LogiTrans | Panel de control</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar"><a class="brand" href="app.html">
+            <span
+                class="brand-mark small">LT
+            </span>
+
+            <span>
+                LogiTrans Panel de control
+            </span></a>
+
+            <nav id="main-nav"><button class="nav-link active" data-view="resumen">
+                 <span>Resumen</span></button><button class="nav-link" data-view="conductores">
+
+                    <span>Conductores</span></button><button class="nav-link" data-view="vehiculos">
+
+                    <span>Vehículos</span></button><button class="nav-link" data-view="rutas">
+
+                    <span>Rutas</span></button><button class="nav-link" data-view="programaciones">
+
+                    <span>Programaciones</span></button><button class="nav-link" data-view="viajes">
+
+                 <span>Seguimiento de viajes</span></button>
+            </nav>
+
+            <div class="sidebar-bottom"><span id="user-name">Usuario</span>
+                <button id="logout-button"class="logout">
+                    Cerrar sesión
+                </button>    
+            </div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">SISTEMA DE GESTIÓN</p>
+                    <h1 id="page-title">Resumen</h1>
+                </div>
+                <span class="status-pill"><i></i> Servicios conectados</span>
+            </header>
+            <div id="alert-area" aria-live="polite"></div>
+            <section id="view-container"></section>
+        </main>
+    </div>
+    <dialog id="form-dialog">
+        <form id="entity-form" method="dialog">
+            <div class="dialog-head">
+                <div>
+                    <p class="eyebrow">GESTIÓN DE DATOS</p>
+                    <h2 id="dialog-title">Nuevo registro</h2>
+                </div><button type="button" class="icon-button" id="close-dialog" aria-label="Cerrar">✕</button>
+            </div>
+            <div id="form-fields" class="form-grid"></div>
+            <div class="dialog-actions"><button type="button" class="secondary"
+                    id="cancel-dialog">Cancelar</button><button class="primary" type="submit">Guardar</button></div>
+            <p id="form-error" class="message"></p>
+        </form>
+    </dialog>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>
